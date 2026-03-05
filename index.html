@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krisna Bagus Riyatno — Digital Card</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0d0d14;
+            --paper: #f5f3ee;
+            --accent: #ff4d6d;
+            --accent2: #7b61ff;
+            --accent3: #00d4aa;
+            --muted: #8a8a9a;
+            --card-bg: rgba(255,255,255,0.92);
+            --border: rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ink);
+            color: var(--paper);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 12px; height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed; pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring {
+            width: 36px; height: 36px;
+            border: 1.5px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            position: fixed; pointer-events: none;
+            z-index: 9998;
+            transition: all 0.15s ease;
+        }
+
+        /* Noise Texture Overlay */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 1000; opacity: 0.4;
+        }
+
+        /* ===== HERO SECTION ===== */
+        #hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-orbs {
+            position: absolute; inset: 0; pointer-events: none;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 8s ease-in-out infinite;
+        }
+        .orb-1 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,77,109,0.25), transparent); top: -100px; right: -100px; animation-delay: 0s; }
+        .orb-2 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(123,97,255,0.2), transparent); bottom: 100px; left: -50px; animation-delay: -3s; }
+        .orb-3 { width: 200px; height: 200px; background: radial-gradient(circle, rgba(0,212,170,0.15), transparent); top: 40%; left: 40%; animation-delay: -6s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.05); }
+        }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 2rem 3rem;
+            position: relative; z-index: 10;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .nav-logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800; font-size: 1.2rem;
+            letter-spacing: -0.02em;
+            color: var(--paper);
+        }
+
+        .nav-logo span { color: var(--accent); }
+
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            font-size: 0.85rem; font-weight: 500;
+            color: var(--muted);
+            text-decoration: none; letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--paper); }
+
+        .hero-content {
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center;
+            padding: 4rem 2rem;
+            position: relative; z-index: 10;
+        }
+
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px; font-size: 0.8rem;
+            color: var(--accent3); margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        .status-dot {
+            width: 7px; height: 7px;
+            background: var(--accent3);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .hero-img-wrap {
+            position: relative; margin-bottom: 2rem;
+        }
+        .hero-img {
+            width: 130px; height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255,255,255,0.15);
+            box-shadow: 0 0 0 8px rgba(255,77,109,0.1), 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .hero-img-ring {
+            position: absolute; inset: -12px;
+            border: 1.5px dashed rgba(255,77,109,0.4);
+            border-radius: 50%;
+            animation: spin 20s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hero-name {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            margin-bottom: 0.5rem;
+        }
+        .hero-name .highlight {
+            -webkit-text-stroke: 2px var(--accent);
+            color: transparent;
+        }
+        .hero-role {
+            font-size: 1rem; color: var(--muted);
+            font-weight: 300; letter-spacing: 0.15em;
+            text-transform: uppercase; margin-bottom: 1.5rem;
+        }
+        .hero-bio {
+            max-width: 480px;
+            color: rgba(245,243,238,0.65);
+            line-height: 1.8; font-size: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-cta {
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white; padding: 0.9rem 2rem;
+            border-radius: 50px; text-decoration: none;
+            font-weight: 600; font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(255,77,109,0.35);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(255,77,109,0.5);
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--paper); padding: 0.9rem 2rem;
+            border-radius: 50px; text-decoration: none;
+            font-weight: 600; font-size: 0.9rem;
+            border: 1.5px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-3px);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        .hero-scroll {
+            padding: 2rem; text-align: center;
+            position: relative; z-index: 10;
+        }
+        .scroll-indicator {
+            display: inline-flex; flex-direction: column;
+            align-items: center; gap: 8px;
+            color: var(--muted); font-size: 0.75rem;
+            letter-spacing: 0.1em; text-transform: uppercase;
+        }
+        .scroll-line {
+            width: 1px; height: 40px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+            animation: scrollAnim 1.5s ease-in-out infinite;
+        }
+        @keyframes scrollAnim {
+            0% { transform: scaleY(0); transform-origin: top; }
+            50% { transform: scaleY(1); transform-origin: top; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+
+        /* ===== SECTION BASE ===== */
+        section {
+            padding: 6rem 2rem;
+            position: relative; z-index: 2;
+        }
+        .section-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .section-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--accent); font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800; line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+        }
+        .section-desc {
+            color: rgba(245,243,238,0.55);
+            line-height: 1.8;
+            max-width: 540px; margin-bottom: 3rem;
+        }
+
+        /* ===== SKILLS SECTION ===== */
+        #skills { background: rgba(255,255,255,0.02); }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+        .skill-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 1.8rem;
+            transition: all 0.4s ease;
+            position: relative; overflow: hidden;
+        }
+        .skill-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--card-accent, var(--accent));
+            transform: scaleX(0); transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .skill-card:hover::before { transform: scaleX(1); }
+        .skill-card:hover {
+            background: rgba(255,255,255,0.07);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .skill-icon {
+            font-size: 2rem; margin-bottom: 1rem;
+        }
+        .skill-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem; font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .skill-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-bottom: 1rem; }
+        .skill-bar-wrap {
+            height: 4px; background: rgba(255,255,255,0.08);
+            border-radius: 2px; overflow: hidden;
+        }
+        .skill-bar {
+            height: 100%; border-radius: 2px;
+            background: var(--card-accent, var(--accent));
+            width: 0; transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+        }
+        .skill-level { font-size: 0.75rem; color: var(--muted); margin-top: 0.4rem; text-align: right; }
+
+        /* ===== EDUCATION SECTION ===== */
+        #education { }
+
+        .edu-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+        .edu-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px; padding: 2rem;
+            transition: all 0.4s ease;
+        }
+        .edu-card:hover {
+            background: rgba(255,255,255,0.06);
+            transform: translateY(-4px);
+        }
+        .edu-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1.3rem; margin-bottom: 1rem;
+        }
+        .edu-card h4 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.3rem; }
+        .edu-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+        .edu-year {
+            display: inline-block; margin-top: 0.8rem;
+            font-size: 0.75rem; color: var(--accent3);
+            font-weight: 600; letter-spacing: 0.1em;
+        }
+
+        /* Web tips */
+        .tips-scroll {
+            display: flex; gap: 1rem;
+            overflow-x: auto; padding-bottom: 1rem;
+            scrollbar-width: none;
+        }
+        .tips-scroll::-webkit-scrollbar { display: none; }
+        .tip-card {
+            flex: 0 0 280px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px; padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .tip-card:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-4px);
+        }
+        .tip-tag {
+            display: inline-block; padding: 0.2rem 0.8rem;
+            border-radius: 50px; font-size: 0.7rem;
+            font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; margin-bottom: 1rem;
+        }
+        .tip-card h5 { font-family: 'Syne', sans-serif; font-size: 1rem; margin-bottom: 0.5rem; }
+        .tip-card p { color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
+        .tip-code {
+            margin-top: 1rem; padding: 0.8rem;
+            background: rgba(0,0,0,0.3); border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.78rem; color: var(--accent3);
+            overflow-x: auto; white-space: nowrap;
+        }
+
+        /* ===== GAMES SECTION ===== */
+        #games { background: rgba(255,255,255,0.02); }
+
+        .games-intro { color: rgba(245,243,238,0.55); margin-bottom: 3rem; line-height: 1.8; }
+        .games-tabs {
+            display: flex; gap: 0.5rem;
+            margin-bottom: 2rem; flex-wrap: wrap;
+        }
+        .game-tab {
+            padding: 0.6rem 1.4rem; border-radius: 50px;
+            border: 1.5px solid rgba(255,255,255,0.12);
+            background: transparent; color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem; font-weight: 500;
+            cursor: none; transition: all 0.3s ease;
+        }
+        .game-tab.active, .game-tab:hover {
+            background: var(--accent2); border-color: var(--accent2);
+            color: white;
+        }
+
+        .game-panel { display: none; }
+        .game-panel.active { display: block; }
+
+        /* --- Snake Game --- */
+        .game-container {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 2rem;
+        }
+        .game-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+        }
+        .score-display {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem; font-weight: 800;
+        }
+        .score-display span { color: var(--accent); }
+        #snakeCanvas {
+            display: block; margin: 0 auto;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.06);
+            background: #0a0a12;
+        }
+        .game-controls {
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            margin-top: 1.5rem; justify-content: center;
+        }
+        .ctrl-btn {
+            background: rgba(255,255,255,0.07);
+            color: var(--paper); border: 1px solid rgba(255,255,255,0.12);
+            padding: 0.6rem 1.6rem; border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem; font-weight: 600;
+            cursor: none; transition: all 0.3s ease;
+        }
+        .ctrl-btn:hover { background: rgba(255,255,255,0.14); }
+        .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+        .ctrl-btn.primary:hover { filter: brightness(1.1); }
+
+        /* Arrow keys */
+        .arrow-keys {
+            display: grid; grid-template-areas: ". up ." "left down right";
+            grid-template-columns: repeat(3, 48px);
+            gap: 4px; margin-top: 1.5rem; justify-content: center;
+        }
+        .arrow-key {
+            width: 48px; height: 48px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1rem; cursor: none;
+            transition: all 0.15s ease; color: var(--paper);
+            user-select: none;
+        }
+        .arrow-key:active, .arrow-key.pressed {
+            background: var(--accent2); transform: scale(0.92);
+        }
+        .ak-up { grid-area: up; }
+        .ak-left { grid-area: left; }
+        .ak-down { grid-area: down; }
+        .ak-right { grid-area: right; }
+        .arrow-key button { background: none; border: none; color: inherit; font-size: inherit; cursor: none; }
+
+        /* --- Quiz Game --- */
+        .quiz-container {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 2rem;
+        }
+        .quiz-progress-bar {
+            height: 4px; background: rgba(255,255,255,0.08);
+            border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden;
+        }
+        .quiz-progress-fill {
+            height: 100%; background: var(--accent2);
+            border-radius: 2px; transition: width 0.5s ease;
+        }
+        .quiz-question {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem; font-weight: 700;
+            margin-bottom: 0.5rem; line-height: 1.4;
+        }
+        .quiz-category {
+            font-size: 0.75rem; color: var(--accent3);
+            letter-spacing: 0.1em; text-transform: uppercase;
+            margin-bottom: 2rem; font-weight: 600;
+        }
+        .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1.5rem; }
+        .quiz-option {
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            color: var(--paper); border-radius: 12px;
+            padding: 1rem; text-align: left;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem; cursor: none;
+            transition: all 0.25s ease; line-height: 1.4;
+        }
+        .quiz-option:hover:not(:disabled) {
+            background: rgba(123,97,255,0.15);
+            border-color: var(--accent2);
+        }
+        .quiz-option.correct { background: rgba(0,212,170,0.2); border-color: var(--accent3); }
+        .quiz-option.wrong { background: rgba(255,77,109,0.2); border-color: var(--accent); }
+        .quiz-option:disabled { cursor: not-allowed; }
+        .quiz-feedback {
+            text-align: center; min-height: 40px;
+            font-weight: 600; font-size: 0.9rem;
+        }
+        .quiz-stats {
+            display: flex; gap: 1.5rem; margin-bottom: 1.5rem;
+        }
+        .quiz-stat { font-size: 0.8rem; color: var(--muted); }
+        .quiz-stat strong { color: var(--paper); font-family: 'Syne', sans-serif; font-size: 1.1rem; }
+
+        /* --- Memory Game --- */
+        .memory-container {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 2rem;
+        }
+        .memory-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px; max-width: 420px; margin: 0 auto 1.5rem;
+        }
+        .mem-card {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1.8rem; cursor: none;
+            transition: all 0.35s ease;
+            transform-style: preserve-3d;
+            position: relative;
+            user-select: none;
+        }
+        .mem-card .front, .mem-card .back {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px;
+            backface-visibility: hidden;
+        }
+        .mem-card .back {
+            background: rgba(255,255,255,0.06);
+            font-size: 1.5rem; color: rgba(255,255,255,0.3);
+        }
+        .mem-card .front {
+            background: rgba(123,97,255,0.15);
+            border: 1px solid rgba(123,97,255,0.3);
+            transform: rotateY(180deg);
+        }
+        .mem-card.flipped { transform: rotateY(180deg); }
+        .mem-card.matched .front {
+            background: rgba(0,212,170,0.2);
+            border-color: var(--accent3);
+        }
+        .memory-stats {
+            display: flex; gap: 2rem;
+            justify-content: center; flex-wrap: wrap;
+        }
+        .mem-stat { text-align: center; }
+        .mem-stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem; font-weight: 800;
+        }
+        .mem-stat-label { font-size: 0.75rem; color: var(--muted); }
+
+        /* ===== INTERESTS SECTION ===== */
+        #interests { }
+
+        .interests-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .interest-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px; padding: 1.5rem;
+            text-align: center; transition: all 0.4s ease;
+            position: relative; overflow: hidden;
+        }
+        .interest-card::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 0%, var(--icolor, rgba(255,77,109,0.1)), transparent 70%);
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .interest-card:hover::after { opacity: 1; }
+        .interest-card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.15); }
+        .interest-emoji { font-size: 2.5rem; margin-bottom: 1rem; }
+        .interest-name { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.3rem; }
+        .interest-desc { color: var(--muted); font-size: 0.8rem; }
+
+        /* ===== QUOTE SECTION ===== */
+        #quote-section {
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, rgba(123,97,255,0.1), rgba(255,77,109,0.05));
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .quote-box {
+            max-width: 700px; margin: 0 auto;
+            text-align: center;
+        }
+        .quote-icon { font-size: 3rem; color: rgba(123,97,255,0.3); margin-bottom: 1rem; }
+        #quote-text {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: 700; line-height: 1.4;
+            margin-bottom: 1rem;
+            transition: opacity 0.5s ease;
+        }
+        #quote-author { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .quote-refresh {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: var(--paper); padding: 0.6rem 1.4rem;
+            border-radius: 50px; font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem; font-weight: 600;
+            cursor: none; transition: all 0.3s ease;
+        }
+        .quote-refresh:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+
+        /* ===== CONTACT / LINKS SECTION ===== */
+        #links {
+            background: rgba(255,255,255,0.02);
+        }
+        .links-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        .link-card {
+            display: flex; align-items: center; gap: 1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px; padding: 1.3rem 1.5rem;
+            text-decoration: none; color: var(--paper);
+            transition: all 0.4s ease; position: relative;
+            overflow: hidden;
+        }
+        .link-card::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0;
+            width: 3px; background: var(--lcolor, var(--accent));
+            transform: scaleY(0); transform-origin: bottom;
+            transition: transform 0.4s ease;
+        }
+        .link-card:hover::before { transform: scaleY(1); }
+        .link-card:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateX(6px);
+        }
+        .link-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+        .link-info h4 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; }
+        .link-info p { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+        .link-arrow { margin-left: auto; color: var(--muted); font-size: 0.8rem; transition: transform 0.3s ease; }
+        .link-card:hover .link-arrow { transform: translateX(4px); color: var(--paper); }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center; padding: 3rem 2rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            color: var(--muted); font-size: 0.85rem;
+        }
+        footer span { color: var(--accent); }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Stagger children */
+        .stagger > *:nth-child(1) { transition-delay: 0.1s; }
+        .stagger > *:nth-child(2) { transition-delay: 0.2s; }
+        .stagger > *:nth-child(3) { transition-delay: 0.3s; }
+        .stagger > *:nth-child(4) { transition-delay: 0.4s; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            nav { padding: 1.5rem 1.5rem; }
+            .nav-links { display: none; }
+            .hero-name { font-size: 2.5rem; }
+            .quiz-options { grid-template-columns: 1fr; }
+            .memory-board { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+            .mem-card { font-size: 1.3rem; }
+        }
+
+        /* ===== DRAGON & EFFECTS CANVAS ===== */
+        #dragonCanvas {
+            position: fixed; inset: 0;
+            pointer-events: none;
+            z-index: 9990;
+        }
+        #trailCanvas {
+            position: fixed; inset: 0;
+            pointer-events: none;
+            z-index: 9989;
+        }
+        /* Background flying dragons canvas */
+        #bgDragonCanvas {
+            position: fixed; inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        /* Ember / bara api canvas */
+        #emberCanvas {
+            position: fixed; inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+        /* Aurora / northern lights canvas */
+        #auroraCanvas {
+            position: fixed; inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        /* Click ripple effect */
+        .click-ripple {
+            position: fixed;
+            width: 0; height: 0;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            pointer-events: none;
+            z-index: 9995;
+            animation: rippleExpand 0.6s ease-out forwards;
+        }
+        @keyframes rippleExpand {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 120px; height: 120px; opacity: 0; margin-left: -60px; margin-top: -60px; }
+        }
+
+        /* Parallax tilt on hero */
+        .hero-content {
+            transition: transform 0.15s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Effect canvases -->
+    <canvas id="auroraCanvas"></canvas>
+    <canvas id="bgDragonCanvas"></canvas>
+    <canvas id="emberCanvas"></canvas>
+    <canvas id="dragonCanvas"></canvas>
+    <canvas id="trailCanvas"></canvas>
+
+    <!-- Custom cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- ===== HERO ===== -->
+    <section id="hero">
+        <div class="bg-orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+
+        <nav>
+            <div class="nav-logo">KBR<span>.</span></div>
+            <div class="nav-links">
+                <a href="#skills">Skills</a>
+                <a href="#education">Belajar</a>
+                <a href="#games">Games</a>
+                <a href="#links">Links</a>
+            </div>
+        </nav>
+
+        <div class="hero-content">
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                Aktif Belajar Web Development
+            </div>
+
+            <div class="hero-img-wrap">
+                <img src="img/INIGW.png" alt="Krisna" class="hero-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div style="display:none;width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#7b61ff,#ff4d6d);align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:white;border:3px solid rgba(255,255,255,0.15);">K</div>
+                <div class="hero-img-ring"></div>
+            </div>
+
+            <h1 class="hero-name">
+                Krisna<br><span class="highlight">Bagus.</span>
+            </h1>
+            <p class="hero-role">Web Learner &amp; Explorer</p>
+            <p class="hero-bio">Halo! Saya pelajar yang sedang antusias mendalami dunia web development. Suka coding, gaming, dan selalu bersemangat belajar hal baru setiap hari.</p>
+
+            <div class="hero-cta">
+                <a href="#links" class="btn-primary">Hubungi Saya <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="#games" class="btn-ghost"><i class="fa-solid fa-gamepad"></i> Main Game</a>
+            </div>
+        </div>
+
+        <div class="hero-scroll">
+            <div class="scroll-indicator">
+                <span>Scroll</span>
+                <div class="scroll-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SKILLS ===== -->
+    <section id="skills">
+        <div class="section-inner">
+            <p class="section-label reveal">Kemampuan</p>
+            <h2 class="section-title reveal">My Skills</h2>
+            <p class="section-desc reveal">Teknologi yang sedang saya pelajari dan terus saya kembangkan setiap hari.</p>
+
+            <div class="skills-grid stagger">
+                <div class="skill-card reveal" style="--card-accent:#e34c26">
+                    <div class="skill-icon">🌐</div>
+                    <div class="skill-name">HTML5</div>
+                    <div class="skill-desc">Struktur dasar halaman web. Semantic markup, forms, dan elemen multimedia.</div>
+                    <div class="skill-bar-wrap"><div class="skill-bar" data-width="80"></div></div>
+                    <div class="skill-level">80% — Intermediate</div>
+                </div>
+                <div class="skill-card reveal" style="--card-accent:#264de4">
+                    <div class="skill-icon">🎨</div>
+                    <div class="skill-name">CSS3</div>
+                    <div class="skill-desc">Styling, animasi, flexbox, grid, dan responsive design untuk tampilan modern.</div>
+                    <div class="skill-bar-wrap"><div class="skill-bar" data-width="72"></div></div>
+                    <div class="skill-level">72% — Intermediate</div>
+                </div>
+                <div class="skill-card reveal" style="--card-accent:#f7df1e">
+                    <div class="skill-icon">⚡</div>
+                    <div class="skill-name">JavaScript</div>
+                    <div class="skill-desc">Interaktivitas web, DOM manipulation, event handling, dan logika program.</div>
+                    <div class="skill-bar-wrap"><div class="skill-bar" data-width="55"></div></div>
+                    <div class="skill-level">55% — Learning</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== EDUCATION: WEB DEV TIPS ===== -->
+    <section id="education">
+        <div class="section-inner">
+            <p class="section-label reveal">Edukatif</p>
+            <h2 class="section-title reveal">Tips Web Dev 💡</h2>
+            <p class="section-desc reveal">Kumpulan tips dan trik yang berguna untuk web developer pemula. Scroll untuk melihat lebih banyak →</p>
+
+            <div class="tips-scroll reveal">
+                <div class="tip-card">
+                    <span class="tip-tag" style="background:rgba(227,76,38,0.15);color:#ff6b4a">HTML</span>
+                    <h5>Gunakan Semantic Tags</h5>
+                    <p>Gunakan tag seperti &lt;header&gt;, &lt;main&gt;, &lt;footer&gt; untuk struktur yang lebih baik dan SEO-friendly.</p>
+                    <div class="tip-code">&lt;header&gt;...&lt;/header&gt;<br>&lt;main&gt;...&lt;/main&gt;</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-tag" style="background:rgba(38,77,228,0.15);color:#6b8fff">CSS</span>
+                    <h5>CSS Variables</h5>
+                    <p>Gunakan custom properties untuk konsistensi warna dan ukuran di seluruh project.</p>
+                    <div class="tip-code">:root { --color: #ff4d6d; }<br>a { color: var(--color); }</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-tag" style="background:rgba(247,223,30,0.15);color:#d4b800">JS</span>
+                    <h5>querySelector</h5>
+                    <p>Gunakan querySelector untuk memilih elemen DOM dengan cara yang lebih modern dan fleksibel.</p>
+                    <div class="tip-code">document.querySelector('.btn')<br>.addEventListener('click', fn)</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-tag" style="background:rgba(38,77,228,0.15);color:#6b8fff">CSS</span>
+                    <h5>Flexbox Layout</h5>
+                    <p>Flexbox membuat alignment elemen menjadi jauh lebih mudah dibandingkan float.</p>
+                    <div class="tip-code">display: flex;<br>justify-content: center;<br>align-items: center;</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-tag" style="background:rgba(0,212,170,0.15);color:var(--accent3)">Tips</span>
+                    <h5>Mobile First Design</h5>
+                    <p>Selalu desain untuk layar kecil dulu, baru tambahkan media query untuk layar besar.</p>
+                    <div class="tip-code">@media (min-width: 768px) {<br>  /* tablet+ styles */<br>}</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-tag" style="background:rgba(247,223,30,0.15);color:#d4b800">JS</span>
+                    <h5>Array Methods</h5>
+                    <p>Pelajari map(), filter(), reduce() untuk manipulasi data yang lebih elegan dan modern.</p>
+                    <div class="tip-code">const nums = [1,2,3];<br>const x2 = nums.map(n => n*2);</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-tag" style="background:rgba(227,76,38,0.15);color:#ff6b4a">HTML</span>
+                    <h5>Alt Text pada Gambar</h5>
+                    <p>Selalu tambahkan atribut alt pada gambar untuk aksesibilitas dan SEO yang lebih baik.</p>
+                    <div class="tip-code">&lt;img src="photo.jpg"<br>  alt="Deskripsi gambar"&gt;</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-tag" style="background:rgba(0,212,170,0.15);color:var(--accent3)">Tips</span>
+                    <h5>DevTools adalah Sahabat</h5>
+                    <p>Tekan F12 untuk membuka DevTools. Gunakan untuk debug CSS, JS, dan melihat network request.</p>
+                    <div class="tip-code">F12 → Console → Elements<br>→ Network → Sources</div>
+                </div>
+            </div>
+
+            <!-- Web Facts -->
+            <div style="margin-top:3rem">
+                <p class="section-label reveal">Fakta Menarik</p>
+                <h3 class="section-title reveal" style="font-size:1.8rem">Web Dev Facts 🌐</h3>
+                <div class="edu-grid stagger" style="margin-top:2rem">
+                    <div class="edu-card reveal">
+                        <div class="edu-icon" style="background:rgba(227,76,38,0.15);color:#ff6b4a"><i class="fa-brands fa-html5"></i></div>
+                        <h4>HTML dibuat tahun 1991</h4>
+                        <p>Tim Berners-Lee menciptakan HTML sebagai bahasa untuk berbagi dokumen ilmiah di CERN, Swiss.</p>
+                        <span class="edu-year">Fun Fact 🏛️</span>
+                    </div>
+                    <div class="edu-card reveal">
+                        <div class="edu-icon" style="background:rgba(247,223,30,0.15);color:#d4b800"><i class="fa-brands fa-js"></i></div>
+                        <h4>JS dibuat dalam 10 hari</h4>
+                        <p>Brendan Eich menciptakan JavaScript hanya dalam 10 hari pada tahun 1995 di Netscape Communications.</p>
+                        <span class="edu-year">Fun Fact ⚡</span>
+                    </div>
+                    <div class="edu-card reveal">
+                        <div class="edu-icon" style="background:rgba(0,212,170,0.15);color:var(--accent3)"><i class="fa-solid fa-globe"></i></div>
+                        <h4>1.9 Miliar Website</h4>
+                        <p>Saat ini terdapat lebih dari 1.9 miliar website di internet, namun hanya sekitar 200 juta yang aktif.</p>
+                        <span class="edu-year">Fun Fact 🌍</span>
+                    </div>
+                    <div class="edu-card reveal">
+                        <div class="edu-icon" style="background:rgba(123,97,255,0.15);color:var(--accent2)"><i class="fa-solid fa-code"></i></div>
+                        <h4>CSS Grid vs Flexbox</h4>
+                        <p>Flexbox untuk layout 1 dimensi (baris/kolom), CSS Grid untuk layout 2 dimensi (baris DAN kolom).</p>
+                        <span class="edu-year">Pro Tip 💡</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== INSPIRATIONAL QUOTE ===== -->
+    <section id="quote-section">
+        <div class="quote-box">
+            <div class="quote-icon">❝</div>
+            <p id="quote-text">"Setiap expert dulunya pernah menjadi pemula."</p>
+            <p id="quote-author">— Helen Hayes</p>
+            <button class="quote-refresh" onclick="refreshQuote()">
+                <i class="fa-solid fa-rotate"></i> Kutipan Baru
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== GAMES ===== -->
+    <section id="games">
+        <div class="section-inner">
+            <p class="section-label reveal">Hiburan</p>
+            <h2 class="section-title reveal">Mini Games 🎮</h2>
+            <p class="games-intro reveal">Istirahat sebentar dari belajar dan main game seru! Ada tiga pilihan game yang bisa kamu coba.</p>
+
+            <div class="games-tabs reveal">
+                <button class="game-tab active" onclick="switchGame('snake', this)">🐍 Snake</button>
+                <button class="game-tab" onclick="switchGame('quiz', this)">🧠 Web Quiz</button>
+                <button class="game-tab" onclick="switchGame('memory', this)">🃏 Memory</button>
+            </div>
+
+            <!-- SNAKE GAME -->
+            <div class="game-panel active" id="game-snake">
+                <div class="game-container">
+                    <div class="game-header">
+                        <div class="score-display">Skor: <span id="snakeScore">0</span></div>
+                        <div class="score-display" style="font-size:1rem;color:var(--muted)">Rekor: <span id="snakeHigh" style="color:var(--accent3)">0</span></div>
+                        <div id="snakeStatus" style="color:var(--muted);font-size:0.85rem">Tekan START untuk mulai</div>
+                    </div>
+                    <canvas id="snakeCanvas" width="360" height="360"></canvas>
+                    <div class="game-controls">
+                        <button class="ctrl-btn primary" id="snakeStartBtn" onclick="startSnake()">▶ START</button>
+                        <button class="ctrl-btn" onclick="pauseSnake()">⏸ PAUSE</button>
+                    </div>
+                    <div class="arrow-keys">
+                        <div class="arrow-key ak-up" id="ak-up" onclick="snakeDir(0,-1)"><button>↑</button></div>
+                        <div class="arrow-key ak-left" id="ak-left" onclick="snakeDir(-1,0)"><button>←</button></div>
+                        <div class="arrow-key ak-down" id="ak-down" onclick="snakeDir(0,1)"><button>↓</button></div>
+                        <div class="arrow-key ak-right" id="ak-right" onclick="snakeDir(1,0)"><button>→</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUIZ GAME -->
+            <div class="game-panel" id="game-quiz">
+                <div class="quiz-container">
+                    <div class="quiz-stats">
+                        <div class="quiz-stat"><strong id="qScore">0</strong><br>Skor</div>
+                        <div class="quiz-stat"><strong id="qNum">1</strong>/10<br>Soal</div>
+                        <div class="quiz-stat"><strong id="qCorrect">0</strong><br>Benar</div>
+                    </div>
+                    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgress" style="width:10%"></div></div>
+                    <div class="quiz-category" id="qCategory">HTML</div>
+                    <div class="quiz-question" id="qQuestion">Loading...</div>
+                    <div class="quiz-options" id="qOptions"></div>
+                    <div class="quiz-feedback" id="qFeedback"></div>
+                    <div style="text-align:center;margin-top:1rem">
+                        <button class="ctrl-btn primary" id="qNextBtn" onclick="nextQuestion()" style="display:none">Soal Berikutnya →</button>
+                        <button class="ctrl-btn" onclick="restartQuiz()" style="margin-left:0.5rem">🔄 Restart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MEMORY GAME -->
+            <div class="game-panel" id="game-memory">
+                <div class="memory-container">
+                    <div class="game-header">
+                        <div class="memory-stats">
+                            <div class="mem-stat"><div class="mem-stat-num" id="memMoves">0</div><div class="mem-stat-label">Langkah</div></div>
+                            <div class="mem-stat"><div class="mem-stat-num" id="memPairs">0</div><div class="mem-stat-label">Pasang</div></div>
+                            <div class="mem-stat"><div class="mem-stat-num" id="memTime">0</div><div class="mem-stat-label">Detik</div></div>
+                        </div>
+                        <button class="ctrl-btn primary" onclick="initMemory()">🔄 Baru</button>
+                    </div>
+                    <div class="memory-board" id="memoryBoard"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== INTERESTS ===== -->
+    <section id="interests">
+        <div class="section-inner">
+            <p class="section-label reveal">Tentang Saya</p>
+            <h2 class="section-title reveal">Interests & Hobbies</h2>
+            <div class="interests-grid stagger" style="margin-top:2rem">
+                <div class="interest-card reveal" style="--icolor:rgba(255,77,109,0.15)">
+                    <div class="interest-emoji">💻</div>
+                    <div class="interest-name">Coding</div>
+                    <div class="interest-desc">Membangun sesuatu dari nol dengan kode adalah kepuasan tersendiri</div>
+                </div>
+                <div class="interest-card reveal" style="--icolor:rgba(123,97,255,0.15)">
+                    <div class="interest-emoji">🎮</div>
+                    <div class="interest-name">Gaming</div>
+                    <div class="interest-desc">Strategi dan problem solving dalam game melatih pola pikir analitis</div>
+                </div>
+                <div class="interest-card reveal" style="--icolor:rgba(0,212,170,0.15)">
+                    <div class="interest-emoji">🎵</div>
+                    <div class="interest-name">Music</div>
+                    <div class="interest-desc">Musik membantu fokus saat coding dan menjadi teman setia belajar</div>
+                </div>
+                <div class="interest-card reveal" style="--icolor:rgba(247,223,30,0.15)">
+                    <div class="interest-emoji">📚</div>
+                    <div class="interest-name">Learning</div>
+                    <div class="interest-desc">Selalu antusias mempelajari teknologi dan tren web development terbaru</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== LINKS ===== -->
+    <section id="links">
+        <div class="section-inner">
+            <p class="section-label reveal">Kontak</p>
+            <h2 class="section-title reveal">Find Me Here</h2>
+            <p class="section-desc reveal">Hubungi saya atau follow sosial media untuk mengikuti perjalanan belajar saya.</p>
+            <div class="links-grid stagger">
+                <a href="https://wa.me/6281228929287" target="_blank" class="link-card reveal" style="--lcolor:#25D366">
+                    <div class="link-icon" style="background:rgba(37,211,102,0.12);color:#25D366"><i class="fa-brands fa-whatsapp"></i></div>
+                    <div class="link-info">
+                        <h4>WhatsApp</h4>
+                        <p>Chat langsung dengan saya</p>
+                    </div>
+                    <span class="link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+                <a href="https://www.instagram.com/elraptorcf1/" target="_blank" class="link-card reveal" style="--lcolor:#E1306C">
+                    <div class="link-icon" style="background:rgba(225,48,108,0.12);color:#E1306C"><i class="fa-brands fa-instagram"></i></div>
+                    <div class="link-info">
+                        <h4>Instagram</h4>
+                        <p>@elraptorcf1</p>
+                    </div>
+                    <span class="link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+                <a href="https://x.com/RaptorCF1" target="_blank" class="link-card reveal" style="--lcolor:#ffffff">
+                    <div class="link-icon" style="background:rgba(255,255,255,0.08);color:white"><i class="fa-brands fa-x-twitter"></i></div>
+                    <div class="link-info">
+                        <h4>Twitter / X</h4>
+                        <p>@RaptorCF1</p>
+                    </div>
+                    <span class="link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>Dibuat dengan <span>❤</span> oleh Krisna Bagus Riyatno &copy; <span id="year"></span></p>
+        <p style="margin-top:0.5rem;font-size:0.75rem;opacity:0.5">Built with HTML, CSS & JavaScript</p>
+    </footer>
+
+    <script>
+    // ===== CURSOR =====
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        cursor.style.left = mx - 6 + 'px';
+        cursor.style.top = my - 6 + 'px';
+    });
+    function animRing() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) *.12;
+        ring.style.left = rx - 18 + 'px';
+        ring.style.top = ry - 18 + 'px';
+        requestAnimationFrame(animRing);
+    }
+    animRing();
+    document.querySelectorAll('a, button, .game-tab, .quiz-option, .mem-card, .arrow-key').forEach(el => {
+        el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2)'; ring.style.transform = 'scale(1.5)'; });
+        el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; ring.style.transform = 'scale(1)'; });
+    });
+
+    // ===== SCROLL REVEAL =====
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ===== SKILL BARS =====
+    const barObserver = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.querySelectorAll('.skill-bar').forEach(bar => {
+                    bar.style.width = bar.dataset.width + '%';
+                });
+            }
+        });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.skills-grid').forEach(el => barObserver.observe(el));
+
+    // ===== YEAR =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== QUOTES =====
+    const quotes = [
+        { text: "Setiap expert dulunya pernah menjadi pemula.", author: "Helen Hayes" },
+        { text: "Code is like humor. When you have to explain it, it's bad.", author: "Cory House" },
+        { text: "Belajar tidak pernah menguras pikiran.", author: "Leonardo da Vinci" },
+        { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+        { text: "Talk is cheap. Show me the code.", author: "Linus Torvalds" },
+        { text: "Jangan takut gagal. Takutlah tidak pernah mencoba.", author: "Unknown" },
+        { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+        { text: "Programming isn't about what you know; it's about what you can figure out.", author: "Chris Pine" },
+    ];
+    let qi = 0;
+    function refreshQuote() {
+        const qEl = document.getElementById('quote-text');
+        qEl.style.opacity = 0;
+        setTimeout(() => {
+            qi = (qi + 1) % quotes.length;
+            qEl.textContent = `"${quotes[qi].text}"`;
+            document.getElementById('quote-author').textContent = `— ${quotes[qi].author}`;
+            qEl.style.opacity = 1;
+        }, 300);
+    }
+
+    // ===== GAME TABS =====
+    function switchGame(name, btn) {
+        document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('game-' + name).classList.add('active');
+        if (btn) btn.classList.add('active');
+        if (name === 'memory') initMemory();
+        if (name === 'quiz') initQuiz();
+    }
+
+    // ===== SNAKE GAME =====
+    const canvas = document.getElementById('snakeCanvas');
+    const ctx = canvas.getContext('2d');
+    const CELL = 20, COLS = 18, ROWS = 18;
+    canvas.width = COLS * CELL;
+    canvas.height = ROWS * CELL;
+
+    var snake = null, dir = {x:1,y:0}, nextDir = {x:1,y:0}, food = null;
+    var snakeRunning = false, snakePaused = false, snakeInterval = null, score = 0, highScore = 0;
+
+    function startSnake() {
+        snake = [{x:9,y:9},{x:8,y:9},{x:7,y:9}];
+        dir = {x:1,y:0}; nextDir = {x:1,y:0};
+        score = 0;
+        document.getElementById('snakeScore').textContent = 0;
+        document.getElementById('snakeStatus').textContent = '🎮 Gunakan panah atau WASD';
+        placeFood();
+        snakeRunning = true; snakePaused = false;
+        clearInterval(snakeInterval);
+        snakeInterval = setInterval(snakeTick, 130);
+        document.getElementById('snakeStartBtn').textContent = '🔄 RESTART';
+    }
+
+    function pauseSnake() {
+        if (!snakeRunning) return;
+        snakePaused = !snakePaused;
+        if (snakePaused) clearInterval(snakeInterval);
+        else snakeInterval = setInterval(snakeTick, 130);
+        document.getElementById('snakeStatus').textContent = snakePaused ? '⏸ Dijeda' : '🎮 Lanjut!';
+    }
+
+    function placeFood() {
+        let pos;
+        do { pos = {x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS)}; }
+        while (snake.some(s => s.x===pos.x && s.y===pos.y));
+        food = pos;
+    }
+
+    function snakeTick() {
+        dir = {...nextDir};
+        const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+        if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS || snake.some(s => s.x===head.x && s.y===head.y)) {
+            clearInterval(snakeInterval); snakeRunning = false;
+            document.getElementById('snakeStatus').textContent = `💀 Game Over! Skor: ${score}`;
+            drawSnake(); return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+            score += 10;
+            if (score > highScore) { highScore = score; document.getElementById('snakeHigh').textContent = highScore; }
+            document.getElementById('snakeScore').textContent = score;
+            placeFood();
+        } else { snake.pop(); }
+        drawSnake();
+    }
+
+    function snakeDir(x, y) {
+        if (!dir) return;
+        if (x === 1 && dir.x === -1) return;
+        if (x === -1 && dir.x === 1) return;
+        if (y === 1 && dir.y === -1) return;
+        if (y === -1 && dir.y === 1) return;
+        nextDir = {x, y};
+    }
+
+    function drawSnake() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        // Grid
+        ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+        for (let i=0;i<=COLS;i++) { ctx.beginPath(); ctx.moveTo(i*CELL,0); ctx.lineTo(i*CELL,canvas.height); ctx.stroke(); }
+        for (let i=0;i<=ROWS;i++) { ctx.beginPath(); ctx.moveTo(0,i*CELL); ctx.lineTo(canvas.width,i*CELL); ctx.stroke(); }
+
+        // Idle screen (before game starts)
+        if (!snake) {
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.font = 'bold 22px Syne, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Tekan START', canvas.width/2, canvas.height/2 - 10);
+            ctx.font = '14px DM Sans, sans-serif';
+            ctx.fillStyle = 'rgba(255,255,255,0.35)';
+            ctx.fillText('untuk memulai game 🐍', canvas.width/2, canvas.height/2 + 18);
+            return;
+        }
+
+        // Food
+        if (food) {
+            ctx.fillStyle = '#ff4d6d';
+            const fr = CELL/2 - 2;
+            ctx.beginPath();
+            ctx.arc(food.x*CELL+CELL/2, food.y*CELL+CELL/2, fr, 0, Math.PI*2);
+            ctx.shadowColor = '#ff4d6d'; ctx.shadowBlur = 15;
+            ctx.fill(); ctx.shadowBlur = 0;
+        }
+        // Snake
+        snake.forEach((seg, i) => {
+            const ratio = 1 - i / snake.length * 0.6;
+            ctx.fillStyle = i === 0 ? '#7b61ff' : `rgba(123,97,255,${ratio})`;
+            ctx.shadowColor = i === 0 ? '#7b61ff' : 'transparent';
+            ctx.shadowBlur = i === 0 ? 12 : 0;
+            const pad = i === 0 ? 1 : 2;
+            ctx.beginPath();
+            ctx.roundRect(seg.x*CELL+pad, seg.y*CELL+pad, CELL-pad*2, CELL-pad*2, i===0 ? 6 : 4);
+            ctx.fill();
+        });
+        ctx.shadowBlur = 0;
+        // Eyes on head
+        if (snake.length > 0) {
+            const h = snake[0];
+            ctx.fillStyle = 'white';
+            const ex = dir.y !== 0 ? [h.x*CELL+5, h.x*CELL+13] : (dir.x>0 ? [h.x*CELL+13, h.x*CELL+13] : [h.x*CELL+5, h.x*CELL+5]);
+            const ey = dir.x !== 0 ? [h.y*CELL+6, h.y*CELL+13] : (dir.y>0 ? [h.y*CELL+13, h.y*CELL+13] : [h.y*CELL+6, h.y*CELL+6]);
+            ctx.beginPath(); ctx.arc(ex[0], ey[0], 2.5, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ex[1], ey[1], 2.5, 0, Math.PI*2); ctx.fill();
+        }
+        // Game over overlay
+        if (!snakeRunning) {
+            ctx.fillStyle = 'rgba(13,13,20,0.75)';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 28px Syne, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('GAME OVER', canvas.width/2, canvas.height/2 - 10);
+            ctx.font = '16px DM Sans, sans-serif';
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.fillText(`Skor Kamu: ${score}`, canvas.width/2, canvas.height/2 + 20);
+        }
+    }
+
+    drawSnake(); // safe now — shows idle screen
+
+    document.addEventListener('keydown', e => {
+        const m = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+        const k = m[e.key];
+        if (k) { e.preventDefault(); if (snakeRunning && !snakePaused) snakeDir(k[0], k[1]); }
+    });
+
+    // ===== QUIZ GAME =====
+    const quizQuestions = [
+        { q:"Tag HTML yang benar untuk heading terbesar adalah?", opts:["<h6>","<heading>","<h1>","<head>"], ans:2, cat:"HTML" },
+        { q:"Property CSS untuk mengubah warna teks adalah?", opts:["text-color","font-color","color","text-style"], ans:2, cat:"CSS" },
+        { q:"Cara mendeklarasikan variabel di JavaScript modern?", opts:["var x = 5","let x = 5","variable x = 5","int x = 5"], ans:1, cat:"JavaScript" },
+        { q:"Tag HTML untuk membuat link/tautan adalah?", opts:["<link>","<href>","<a>","<url>"], ans:2, cat:"HTML" },
+        { q:"CSS property untuk membuat elemen flex adalah?", opts:["display: block","display: flex","display: inline","display: grid"], ans:1, cat:"CSS" },
+        { q:"Method JavaScript untuk memilih elemen berdasar ID?", opts:["querySelector()","getElement()","getElementById()","selectId()"], ans:2, cat:"JavaScript" },
+        { q:"Tag HTML yang TIDAK termasuk semantic adalah?", opts:["<header>","<div>","<main>","<article>"], ans:1, cat:"HTML" },
+        { q:"Nilai CSS yang membuat elemen tidak terlihat TAPI masih ada di layout?", opts:["display:none","opacity:0","visibility:hidden","hidden:true"], ans:2, cat:"CSS" },
+        { q:"Simbol untuk template literal di JavaScript adalah?", opts:["\" \"","' '","` `","{ }"], ans:2, cat:"JavaScript" },
+        { q:"Atribut HTML untuk menampilkan teks alternatif pada gambar?", opts:["title","alt","description","caption"], ans:1, cat:"HTML" },
+    ];
+
+    var qIdx = 0, qScore2 = 0, qCorrect = 0, qAnswered = false;
+
+    function initQuiz() { qIdx = 0; qScore2 = 0; qCorrect = 0; renderQuestion(); }
+
+    function renderQuestion() {
+        if (qIdx >= quizQuestions.length) { showQuizResult(); return; }
+        qAnswered = false;
+        const q = quizQuestions[qIdx];
+        document.getElementById('qQuestion').textContent = q.q;
+        document.getElementById('qCategory').textContent = q.cat;
+        document.getElementById('qNum').textContent = qIdx + 1;
+        document.getElementById('qScore').textContent = qScore2;
+        document.getElementById('qCorrect').textContent = qCorrect;
+        document.getElementById('quizProgress').style.width = ((qIdx+1)/quizQuestions.length*100) + '%';
+        document.getElementById('qFeedback').textContent = '';
+        document.getElementById('qNextBtn').style.display = 'none';
+        const opts = document.getElementById('qOptions');
+        opts.innerHTML = '';
+        q.opts.forEach((o, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option'; btn.textContent = o;
+            btn.onclick = () => answerQuiz(i, btn);
+            opts.appendChild(btn);
+        });
+    }
+
+    function answerQuiz(i, btn) {
+        if (qAnswered) return;
+        qAnswered = true;
+        const q = quizQuestions[qIdx];
+        const btns = document.querySelectorAll('.quiz-option');
+        btns.forEach(b => b.disabled = true);
+        btns[q.ans].classList.add('correct');
+        const fb = document.getElementById('qFeedback');
+        if (i === q.ans) {
+            btn.classList.add('correct');
+            qScore2 += 10; qCorrect++;
+            fb.textContent = '✅ Benar! +10 poin';
+            fb.style.color = 'var(--accent3)';
+        } else {
+            btn.classList.add('wrong');
+            fb.textContent = '❌ Salah! Jawaban yang benar sudah ditandai.';
+            fb.style.color = 'var(--accent)';
+        }
+        document.getElementById('qNextBtn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() { qIdx++; renderQuestion(); }
+
+    function showQuizResult() {
+        const pct = Math.round(qCorrect / quizQuestions.length * 100);
+        const grade = pct >= 80 ? '🏆 Luar Biasa!' : pct >= 60 ? '👍 Bagus!' : pct >= 40 ? '📚 Terus Belajar!' : '💪 Jangan Menyerah!';
+        document.querySelector('.quiz-container').innerHTML = `
+            <div style="text-align:center;padding:2rem">
+                <div style="font-size:4rem;margin-bottom:1rem">${pct>=80?'🏆':pct>=60?'⭐':pct>=40?'📖':'💪'}</div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:2rem;margin-bottom:0.5rem">${grade}</h3>
+                <p style="color:var(--muted);margin-bottom:1.5rem">Kamu menjawab ${qCorrect} dari ${quizQuestions.length} soal dengan benar</p>
+                <div style="font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:var(--accent2);margin-bottom:0.5rem">${qScore2}</div>
+                <p style="color:var(--muted);margin-bottom:2rem">Total Poin (${pct}%)</p>
+                <button class="ctrl-btn primary" onclick="document.getElementById('game-quiz').innerHTML='';switchGame2()">🔄 Main Lagi</button>
+            </div>`;
+    }
+
+    function switchGame2() {
+        const container = document.createElement('div');
+        container.className = 'quiz-container';
+        container.innerHTML = `<div class="quiz-stats"><div class="quiz-stat"><strong id="qScore">0</strong><br>Skor</div><div class="quiz-stat"><strong id="qNum">1</strong>/10<br>Soal</div><div class="quiz-stat"><strong id="qCorrect">0</strong><br>Benar</div></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgress" style="width:10%"></div></div><div class="quiz-category" id="qCategory">HTML</div><div class="quiz-question" id="qQuestion">Loading...</div><div class="quiz-options" id="qOptions"></div><div class="quiz-feedback" id="qFeedback"></div><div style="text-align:center;margin-top:1rem"><button class="ctrl-btn primary" id="qNextBtn" onclick="nextQuestion()" style="display:none">Soal Berikutnya →</button><button class="ctrl-btn" onclick="restartQuiz()" style="margin-left:0.5rem">🔄 Restart</button></div>`;
+        document.getElementById('game-quiz').appendChild(container);
+        initQuiz();
+    }
+
+    function restartQuiz() { initQuiz(); }
+
+    // ===== MEMORY GAME =====
+    const memEmojis = ['🌐','🎨','⚡','🚀','🎮','🎵','💡','📚'];
+    var memCards = [], memFlipped = [], memMatched = 0, memMoveCount = 0, memTimer = null, memSeconds = 0, memLocked = false;
+
+    function initMemory() {
+        clearInterval(memTimer);
+        const pairs = [...memEmojis, ...memEmojis].sort(() => Math.random() - 0.5);
+        memCards = []; memFlipped = []; memMatched = 0; memMoveCount = 0; memSeconds = 0; memLocked = false;
+        document.getElementById('memMoves').textContent = 0;
+        document.getElementById('memPairs').textContent = 0;
+        document.getElementById('memTime').textContent = 0;
+        const board = document.getElementById('memoryBoard');
+        board.innerHTML = '';
+        pairs.forEach((emoji, i) => {
+            const card = document.createElement('div');
+            card.className = 'mem-card';
+            card.dataset.emoji = emoji;
+            card.dataset.idx = i;
+            card.innerHTML = `<div class="back">?</div><div class="front">${emoji}</div>`;
+            card.onclick = () => flipCard(card);
+            board.appendChild(card);
+            memCards.push(card);
+        });
+        memTimer = setInterval(() => {
+            memSeconds++;
+            document.getElementById('memTime').textContent = memSeconds;
+        }, 1000);
+    }
+
+    function flipCard(card) {
+        if (memLocked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+        card.classList.add('flipped');
+        memFlipped.push(card);
+        if (memFlipped.length === 2) {
+            memLocked = true; memMoveCount++;
+            document.getElementById('memMoves').textContent = memMoveCount;
+            const [a, b] = memFlipped;
+            if (a.dataset.emoji === b.dataset.emoji) {
+                a.classList.add('matched'); b.classList.add('matched');
+                memMatched++;
+                document.getElementById('memPairs').textContent = memMatched;
+                memFlipped = []; memLocked = false;
+                if (memMatched === 8) {
+                    clearInterval(memTimer);
+                    setTimeout(() => alert(`🎉 Selesai! ${memMoveCount} langkah, ${memSeconds} detik!`), 300);
+                }
+            } else {
+                setTimeout(() => {
+                    a.classList.remove('flipped'); b.classList.remove('flipped');
+                    memFlipped = []; memLocked = false;
+                }, 900);
+            }
+        }
+    }
+
+    // Init on load
+    initQuiz();
+    initMemory();
+
+    // ===== DRAGON FIRE TRAIL =====
+    const dCanvas = document.getElementById('dragonCanvas');
+    const dCtx = dCanvas.getContext('2d');
+    function resizeDragon() {
+        dCanvas.width = window.innerWidth;
+        dCanvas.height = window.innerHeight;
+    }
+    resizeDragon();
+    window.addEventListener('resize', resizeDragon);
+
+    const dragonParticles = [];
+    let dmx = 0, dmy = 0;
+    document.addEventListener('mousemove', e => { dmx = e.clientX; dmy = e.clientY; });
+
+    class DragonParticle {
+        constructor(x, y) {
+            this.x = x; this.y = y;
+            this.size = Math.random() * 6 + 3;
+            this.speedX = (Math.random() - 0.5) * 3;
+            this.speedY = (Math.random() - 0.5) * 3 - 1.5;
+            this.life = 1;
+            this.decay = Math.random() * 0.02 + 0.015;
+            // Dragon colors: from bright yellow core to deep red/orange
+            const colorPick = Math.random();
+            if (colorPick < 0.3) {
+                this.color = { r: 255, g: 220, b: 50 }; // Bright yellow
+            } else if (colorPick < 0.6) {
+                this.color = { r: 255, g: 120, b: 30 }; // Orange
+            } else if (colorPick < 0.85) {
+                this.color = { r: 255, g: 60, b: 30 };  // Red-orange
+            } else {
+                this.color = { r: 200, g: 40, b: 200 }; // Purple sparks
+            }
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.speedY -= 0.04; // Float upward
+            this.size *= 0.97;
+            this.life -= this.decay;
+        }
+        draw(ctx) {
+            ctx.save();
+            ctx.globalAlpha = this.life;
+            ctx.shadowColor = `rgb(${this.color.r},${this.color.g},${this.color.b})`;
+            ctx.shadowBlur = 15;
+            ctx.fillStyle = `rgb(${this.color.r},${this.color.g},${this.color.b})`;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    let dragonFrame = 0;
+    function animateDragon() {
+        dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+        dragonFrame++;
+
+        // Spawn 3 particles per frame at cursor
+        if (dragonFrame % 2 === 0) {
+            for (let i = 0; i < 3; i++) {
+                dragonParticles.push(new DragonParticle(
+                    dmx + (Math.random() - 0.5) * 10,
+                    dmy + (Math.random() - 0.5) * 10
+                ));
+            }
+        }
+
+        // Update & draw
+        for (let i = dragonParticles.length - 1; i >= 0; i--) {
+            dragonParticles[i].update();
+            dragonParticles[i].draw(dCtx);
+            if (dragonParticles[i].life <= 0 || dragonParticles[i].size <= 0.3) {
+                dragonParticles.splice(i, 1);
+            }
+        }
+
+        // Outer glow around cursor
+        const glow = dCtx.createRadialGradient(dmx, dmy, 2, dmx, dmy, 40);
+        glow.addColorStop(0, 'rgba(255,120,30,0.25)');
+        glow.addColorStop(1, 'rgba(255,60,30,0)');
+        dCtx.fillStyle = glow;
+        dCtx.fillRect(dmx - 40, dmy - 40, 80, 80);
+
+        requestAnimationFrame(animateDragon);
+    }
+    animateDragon();
+
+    // ===== CURSOR SPARKLE TRAIL =====
+    const tCanvas = document.getElementById('trailCanvas');
+    const tCtx = tCanvas.getContext('2d');
+    function resizeTrail() {
+        tCanvas.width = window.innerWidth;
+        tCanvas.height = window.innerHeight;
+    }
+    resizeTrail();
+    window.addEventListener('resize', resizeTrail);
+
+    const trailDots = [];
+    const TRAIL_MAX = 30;
+    document.addEventListener('mousemove', e => {
+        trailDots.push({ x: e.clientX, y: e.clientY, alpha: 1 });
+        if (trailDots.length > TRAIL_MAX) trailDots.shift();
+    });
+
+    function animateTrail() {
+        tCtx.clearRect(0, 0, tCanvas.width, tCanvas.height);
+        for (let i = 0; i < trailDots.length; i++) {
+            const dot = trailDots[i];
+            dot.alpha -= 0.025;
+            if (dot.alpha <= 0) { trailDots.splice(i, 1); i--; continue; }
+            const ratio = i / trailDots.length;
+            const r = 3 * ratio + 1;
+            tCtx.save();
+            tCtx.globalAlpha = dot.alpha * 0.5;
+            tCtx.fillStyle = `hsl(${280 + ratio * 60}, 100%, 70%)`;
+            tCtx.shadowColor = `hsl(${280 + ratio * 60}, 100%, 70%)`;
+            tCtx.shadowBlur = 8;
+            tCtx.beginPath();
+            tCtx.arc(dot.x, dot.y, r, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.restore();
+        }
+        requestAnimationFrame(animateTrail);
+    }
+    animateTrail();
+
+    // ===== CLICK RIPPLE =====
+    document.addEventListener('click', e => {
+        const ripple = document.createElement('div');
+        ripple.className = 'click-ripple';
+        ripple.style.left = e.clientX + 'px';
+        ripple.style.top = e.clientY + 'px';
+        document.body.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+
+        // Also spawn burst of dragon particles on click
+        for (let i = 0; i < 20; i++) {
+            dragonParticles.push(new DragonParticle(
+                e.clientX + (Math.random() - 0.5) * 20,
+                e.clientY + (Math.random() - 0.5) * 20
+            ));
+        }
+    });
+
+    // ===== PARALLAX TILT ON HERO =====
+    const heroContent = document.querySelector('.hero-content');
+    const heroSection = document.getElementById('hero');
+    heroSection.addEventListener('mousemove', e => {
+        const rect = heroSection.getBoundingClientRect();
+        const cx = (e.clientX - rect.left) / rect.width - 0.5;  // -0.5 to 0.5
+        const cy = (e.clientY - rect.top) / rect.height - 0.5;
+        heroContent.style.transform = `perspective(800px) rotateY(${cx * 4}deg) rotateX(${-cy * 4}deg) translateX(${cx * 15}px) translateY(${cy * 10}px)`;
+    });
+    heroSection.addEventListener('mouseleave', () => {
+        heroContent.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg) translateX(0) translateY(0)';
+    });
+
+    // ===== KEYBOARD LISTENER VISUAL =====
+    document.addEventListener('keydown', e => {
+        const keyMap = { ArrowUp: 'ak-up', ArrowDown: 'ak-down', ArrowLeft: 'ak-left', ArrowRight: 'ak-right',
+                         w: 'ak-up', s: 'ak-down', a: 'ak-left', d: 'ak-right' };
+        const id = keyMap[e.key];
+        if (id) {
+            const el = document.getElementById(id);
+            if (el) { el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 150); }
+        }
+    });
+
+    // ============================================================
+    //  BACKGROUND FLYING DRAGONS (autonomous, with fire breath)
+    // ============================================================
+    const bgDC = document.getElementById('bgDragonCanvas');
+    const bgCtx = bgDC.getContext('2d');
+    function resizeBg() { bgDC.width = window.innerWidth; bgDC.height = window.innerHeight; }
+    resizeBg(); window.addEventListener('resize', resizeBg);
+
+    class FlyingDragon {
+        constructor() { this.reset(); }
+        reset() {
+            // Pick a side to start from
+            const side = Math.random();
+            if (side < 0.5) {
+                // Masuk dari kiri
+                this.x = -80;
+                this.targetX = bgDC.width + 80;
+                this.dirX = 1;
+            } else {
+                // Masuk dari kanan
+                this.x = bgDC.width + 80;
+                this.targetX = -80;
+                this.dirX = -1;
+            }
+            this.y = Math.random() * bgDC.height * 0.6 + 50;
+            this.baseY = this.y;
+            this.speed = Math.random() * 1.5 + 0.8;
+            this.size = Math.random() * 20 + 25; // ukuran naga
+            this.wingPhase = Math.random() * Math.PI * 2;
+            this.wingSpeed = Math.random() * 0.08 + 0.06;
+            this.sineAmp = Math.random() * 40 + 20;
+            this.sineFreq = Math.random() * 0.01 + 0.005;
+            this.hue = Math.random() < 0.5 ? 10 : (Math.random() < 0.5 ? 280 : 30); // Red/purple/orange
+            this.alpha = Math.random() * 0.4 + 0.3;
+            this.fireParticles = [];
+            this.breathTimer = 0;
+            this.breathing = false;
+            this.breathCooldown = Math.random() * 200 + 100;
+        }
+        update() {
+            this.x += this.speed * this.dirX;
+            this.y = this.baseY + Math.sin(this.x * this.sineFreq) * this.sineAmp;
+            this.wingPhase += this.wingSpeed;
+
+            // Fire breathing logic
+            this.breathTimer++;
+            if (this.breathTimer > this.breathCooldown) {
+                this.breathing = true;
+                if (this.breathTimer > this.breathCooldown + 60) {
+                    this.breathing = false;
+                    this.breathTimer = 0;
+                    this.breathCooldown = Math.random() * 200 + 100;
+                }
+            }
+
+            // Spawn fire when breathing
+            if (this.breathing) {
+                for (let i = 0; i < 3; i++) {
+                    this.fireParticles.push({
+                        x: this.x + this.dirX * this.size * 0.8,
+                        y: this.y + 2,
+                        vx: this.dirX * (Math.random() * 4 + 2),
+                        vy: (Math.random() - 0.5) * 2,
+                        size: Math.random() * 5 + 2,
+                        life: 1,
+                        decay: Math.random() * 0.03 + 0.02,
+                        hue: Math.random() * 40 + 10 // yellow-red
+                    });
+                }
+            }
+
+            // Update fire particles
+            for (let i = this.fireParticles.length - 1; i >= 0; i--) {
+                const p = this.fireParticles[i];
+                p.x += p.vx; p.y += p.vy;
+                p.vy -= 0.03; // drift up
+                p.size *= 0.96;
+                p.life -= p.decay;
+                if (p.life <= 0) this.fireParticles.splice(i, 1);
+            }
+
+            // Check if dragon left screen
+            if ((this.dirX > 0 && this.x > bgDC.width + 100) || (this.dirX < 0 && this.x < -100)) {
+                this.reset();
+            }
+        }
+        draw(ctx) {
+            ctx.save();
+            ctx.globalAlpha = this.alpha;
+
+            // Draw fire particles first (behind dragon)
+            for (const p of this.fireParticles) {
+                ctx.save();
+                ctx.globalAlpha = p.life * this.alpha;
+                ctx.shadowColor = `hsl(${p.hue}, 100%, 60%)`;
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = `hsl(${p.hue}, 100%, ${50 + p.life * 30}%)`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            const s = this.size;
+            const flip = this.dirX;
+            ctx.translate(this.x, this.y);
+            ctx.scale(flip, 1);
+
+            // ---- BODY ----
+            ctx.fillStyle = `hsl(${this.hue}, 70%, 30%)`;
+            ctx.shadowColor = `hsl(${this.hue}, 80%, 50%)`;
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, s * 0.7, s * 0.25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ---- HEAD ----
+            ctx.fillStyle = `hsl(${this.hue}, 60%, 35%)`;
+            ctx.beginPath();
+            ctx.ellipse(s * 0.65, -2, s * 0.22, s * 0.18, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eye
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#ff4d6d';
+            ctx.beginPath();
+            ctx.arc(s * 0.72, -5, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            // Glow on eye
+            ctx.shadowColor = '#ff4d6d';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Horns
+            ctx.strokeStyle = `hsl(${this.hue}, 50%, 45%)`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(s * 0.6, -s * 0.15);
+            ctx.lineTo(s * 0.55, -s * 0.35);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(s * 0.7, -s * 0.14);
+            ctx.lineTo(s * 0.68, -s * 0.33);
+            ctx.stroke();
+
+            // ---- TAIL ----
+            ctx.strokeStyle = `hsl(${this.hue}, 60%, 30%)`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.65, 0);
+            ctx.quadraticCurveTo(-s * 1, -s * 0.3, -s * 1.2, s * 0.1);
+            ctx.stroke();
+            // Tail tip (spear)
+            ctx.fillStyle = `hsl(${this.hue}, 80%, 40%)`;
+            ctx.beginPath();
+            ctx.moveTo(-s * 1.2, s * 0.1);
+            ctx.lineTo(-s * 1.35, -s * 0.05);
+            ctx.lineTo(-s * 1.25, s * 0.2);
+            ctx.closePath();
+            ctx.fill();
+
+            // ---- WINGS ----
+            const wingFlap = Math.sin(this.wingPhase) * 0.5;
+            ctx.save();
+            ctx.translate(-s * 0.1, -s * 0.2);
+            ctx.rotate(wingFlap - 0.3);
+            ctx.fillStyle = `hsla(${this.hue}, 70%, 40%, 0.6)`;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(-s * 0.3, -s * 0.9, s * 0.1, -s * 0.7);
+            ctx.quadraticCurveTo(s * 0.4, -s * 0.5, 0, 0);
+            ctx.fill();
+            // Wing membrane lines
+            ctx.strokeStyle = `hsla(${this.hue}, 50%, 50%, 0.3)`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(-s * 0.15, -s * 0.6);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(s * 0.05, -s * 0.55);
+            ctx.stroke();
+            ctx.restore();
+
+            // Back wing (smaller, behind)
+            ctx.save();
+            ctx.translate(s * 0.05, -s * 0.15);
+            ctx.rotate(wingFlap - 0.4);
+            ctx.fillStyle = `hsla(${this.hue}, 60%, 30%, 0.4)`;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(-s * 0.2, -s * 0.6, s * 0.05, -s * 0.5);
+            ctx.quadraticCurveTo(s * 0.3, -s * 0.3, 0, 0);
+            ctx.fill();
+            ctx.restore();
+
+            // ---- LEGS (small) ----
+            ctx.strokeStyle = `hsl(${this.hue}, 60%, 30%)`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-s * 0.15, s * 0.2); ctx.lineTo(-s * 0.2, s * 0.4); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(s * 0.2, s * 0.2); ctx.lineTo(s * 0.25, s * 0.4); ctx.stroke();
+
+            ctx.restore();
+        }
+    }
+
+    // Spawn 3 flying dragons
+    const flyingDragons = [new FlyingDragon(), new FlyingDragon(), new FlyingDragon()];
+    // Stagger starting positions
+    flyingDragons[1].x = bgDC.width * 0.3;
+    flyingDragons[2].x = bgDC.width * 0.6;
+
+    function animateBgDragons() {
+        bgCtx.clearRect(0, 0, bgDC.width, bgDC.height);
+        for (const d of flyingDragons) {
+            d.update();
+            d.draw(bgCtx);
+        }
+        requestAnimationFrame(animateBgDragons);
+    }
+    animateBgDragons();
+
+    // ============================================================
+    //  FLOATING EMBER PARTICLES (bara api melayang dari bawah)
+    // ============================================================
+    const embC = document.getElementById('emberCanvas');
+    const embCtx = embC.getContext('2d');
+    function resizeEmber() { embC.width = window.innerWidth; embC.height = window.innerHeight; }
+    resizeEmber(); window.addEventListener('resize', resizeEmber);
+
+    const embers = [];
+    const EMBER_COUNT = 50;
+
+    class Ember {
+        constructor() { this.reset(true); }
+        reset(init) {
+            this.x = Math.random() * embC.width;
+            this.y = init ? Math.random() * embC.height : embC.height + 10;
+            this.size = Math.random() * 3 + 1;
+            this.speedY = -(Math.random() * 0.8 + 0.3);
+            this.speedX = (Math.random() - 0.5) * 0.5;
+            this.wobbleAmp = Math.random() * 30 + 10;
+            this.wobbleFreq = Math.random() * 0.02 + 0.005;
+            this.baseX = this.x;
+            this.phase = Math.random() * Math.PI * 2;
+            this.hue = Math.random() * 40 + 10; // 10-50 (yellow to orange)
+            this.alpha = Math.random() * 0.6 + 0.3;
+            this.flicker = 0;
+        }
+        update() {
+            this.y += this.speedY;
+            this.phase += this.wobbleFreq;
+            this.x = this.baseX + Math.sin(this.phase) * this.wobbleAmp;
+            this.baseX += this.speedX;
+            // Flicker brightness
+            this.flicker = Math.sin(Date.now() * 0.01 + this.phase) * 0.2 + 0.8;
+            if (this.y < -20) this.reset(false);
+        }
+        draw(ctx) {
+            ctx.save();
+            ctx.globalAlpha = this.alpha * this.flicker;
+            ctx.shadowColor = `hsl(${this.hue}, 100%, 60%)`;
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = `hsl(${this.hue}, 100%, ${55 + this.flicker * 20}%)`;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    for (let i = 0; i < EMBER_COUNT; i++) embers.push(new Ember());
+
+    function animateEmbers() {
+        embCtx.clearRect(0, 0, embC.width, embC.height);
+        for (const e of embers) { e.update(); e.draw(embCtx); }
+        requestAnimationFrame(animateEmbers);
+    }
+    animateEmbers();
+
+    // ============================================================
+    //  AURORA / NORTHERN LIGHTS EFFECT
+    // ============================================================
+    const aCanvas = document.getElementById('auroraCanvas');
+    const aCtx = aCanvas.getContext('2d');
+    function resizeAurora() { aCanvas.width = window.innerWidth; aCanvas.height = window.innerHeight; }
+    resizeAurora(); window.addEventListener('resize', resizeAurora);
+
+    let auroraTime = 0;
+
+    function drawAurora() {
+        aCtx.clearRect(0, 0, aCanvas.width, aCanvas.height);
+        auroraTime += 0.003;
+
+        const w = aCanvas.width;
+        const h = aCanvas.height;
+
+        // Draw 3 aurora bands
+        for (let band = 0; band < 3; band++) {
+            const offsetY = h * 0.15 + band * 80;
+            const hue = (auroraTime * 30 + band * 90) % 360;
+
+            aCtx.save();
+            aCtx.globalAlpha = 0.12 - band * 0.03;
+
+            aCtx.beginPath();
+            aCtx.moveTo(0, offsetY);
+
+            // Draw wavy aurora shape using sine waves
+            for (let x = 0; x <= w; x += 4) {
+                const y = offsetY
+                    + Math.sin(x * 0.003 + auroraTime * 2 + band) * 40
+                    + Math.sin(x * 0.007 + auroraTime * 1.5 + band * 2) * 25
+                    + Math.sin(x * 0.001 + auroraTime * 0.8) * 60;
+                aCtx.lineTo(x, y);
+            }
+
+            // Close the shape downward
+            aCtx.lineTo(w, offsetY + 200);
+            aCtx.lineTo(0, offsetY + 200);
+            aCtx.closePath();
+
+            // Gradient fill
+            const grad = aCtx.createLinearGradient(0, offsetY - 60, 0, offsetY + 200);
+            grad.addColorStop(0, `hsla(${hue}, 80%, 60%, 0.5)`);
+            grad.addColorStop(0.4, `hsla(${hue + 30}, 70%, 50%, 0.25)`);
+            grad.addColorStop(1, 'transparent');
+            aCtx.fillStyle = grad;
+            aCtx.filter = 'blur(20px)';
+            aCtx.fill();
+            aCtx.filter = 'none';
+            aCtx.restore();
+        }
+
+        requestAnimationFrame(drawAurora);
+    }
+    drawAurora();
+
+    </script>
+</body>
+</html>
